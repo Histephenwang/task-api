@@ -8,7 +8,7 @@ import (
 )
 
 type TaskService interface {
-	Create(ctx context.Context, task *domain.Task) (*domain.Task, error)
+	Create(ctx context.Context, task *domain.Task) (string, error)
 	Update(ctx context.Context, task *domain.Task) error
 	Delete(ctx context.Context, id string) (*domain.Task, error)
 }
@@ -21,8 +21,13 @@ func NewTaskService(taskRepo repository.TaskRepository) TaskService {
 	return &taskService{taskRepo: taskRepo}
 }
 
-func (s *taskService) Create(ctx context.Context, task *domain.Task) (*domain.Task, error) {
-	return nil, nil
+// todo 根据任务类型选择加入模块
+func (s *taskService) Create(ctx context.Context, task *domain.Task) (string, error) {
+	err := s.taskRepo.Create(task)
+	if err != nil {
+		return "", domain.ErrInternal
+	}
+	return task.ID, nil
 }
 
 func (s *taskService) Update(ctx context.Context, task *domain.Task) error {

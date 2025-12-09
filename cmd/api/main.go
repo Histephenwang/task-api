@@ -16,7 +16,6 @@ import (
 	"github.com/histephenwang/task-api/internal/infra/logger"
 	"github.com/histephenwang/task-api/internal/repository"
 	"github.com/histephenwang/task-api/internal/service"
-	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
 )
 
@@ -45,7 +44,7 @@ func main() {
 		w.WriteHeader(http.StatusOK)
 	})
 	r.Route("/v1/tasks", func(r chi.Router) {
-		r.Post("/", taskHandler.Create)
+		r.Post("/create", taskHandler.Create)
 		r.Get("/{id}", taskHandler.Get)
 	})
 
@@ -70,22 +69,6 @@ func main() {
 	if err := server.Shutdown(ctx); err != nil {
 		log.Error("server shutdown failed", zap.Error(err))
 	}
-
-	log.Info("server stopped")
-}
-
-func exit(cfg *config.Config, server *http.Server, db *sqlx.DB, log *zap.Logger) {
-	sigCh := make(chan os.Signal, 1)
-	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
-	<-sigCh
-
-	ctx, cancel := context.WithTimeout(context.Background(), cfg.Server.ShutdownTimeout)
-	defer cancel()
-	if err := server.Shutdown(ctx); err != nil {
-		log.Error("server shutdown failed", zap.Error(err))
-	}
-
-	db.Close()
 
 	log.Info("server stopped")
 }
